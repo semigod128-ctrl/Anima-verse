@@ -1,0 +1,19 @@
+{
+  "adminConfig": {
+    "claimed": false,
+    "passcodeHash": null,
+    "passcodeSalt": null,
+    "claimedByUserId": null
+  },
+  "users": [],
+  "sessions": [],
+  "listEntries": [],
+  "collections": [],
+  "reviews": [],
+  "activities": [],
+  "comments": [],
+  "follows": [],
+  "notifications": [],
+  "reports": [],
+  "customCatalog": []
+}

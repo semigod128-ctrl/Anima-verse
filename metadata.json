@@ -1,0 +1,6 @@
+{
+  "name": "AnimeVerse",
+  "description": "Discover anime and manga with live AniList metadata, track watchlists and custom collections, analyze watching statistics, and connect with the anime community.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

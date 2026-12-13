@@ -1,0 +1,339 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public anime enthusiast profile containing non-PII identity fields and counters.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_.\\-]+$" },
+        "usernameLower": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "bannerUrl": { "type": "string", "maxLength": 500 },
+        "bio": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "trackedCount": { "type": "integer" },
+        "followersCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "usernameLower", "avatarUrl", "bannerUrl", "bio", "status", "trackedCount", "followersCount", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing user email and verification status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "emailVerified": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "emailVerified", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted role registry document granting administrator privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "ListEntry": {
+      "title": "ListEntry",
+      "description": "Personal anime or manga tracking entry with progress, rating, and notes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaId": { "type": "integer" },
+        "mediaType": { "type": "string", "enum": ["ANIME", "MANGA"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "coverImage": { "type": "string", "maxLength": 600 },
+        "genres": { "type": "array" },
+        "studios": { "type": "array" },
+        "format": { "type": "string", "maxLength": 30 },
+        "totalEpisodes": { "type": "integer" },
+        "duration": { "type": "integer" },
+        "averageScore": { "type": "number" },
+        "releaseYear": { "type": "integer" },
+        "status": { "type": "string", "enum": ["watching", "completed", "planning", "on_hold", "dropped", "rewatching"] },
+        "progress": { "type": "integer" },
+        "score": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "rewatchCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mediaId", "mediaType", "title", "coverImage", "genres", "studios", "format", "totalEpisodes", "duration", "averageScore", "releaseYear", "status", "progress", "score", "notes", "rewatchCount", "createdAt", "updatedAt"]
+    },
+    "FavouriteMedia": {
+      "title": "FavouriteMedia",
+      "description": "Pinned favourite anime or manga shown on a user profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaId": { "type": "integer" },
+        "mediaType": { "type": "string", "enum": ["ANIME", "MANGA"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "coverImage": { "type": "string", "maxLength": 600 },
+        "releaseYear": { "type": "integer" },
+        "averageScore": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mediaId", "mediaType", "title", "coverImage", "releaseYear", "averageScore", "createdAt"]
+    },
+    "CustomCollection": {
+      "title": "CustomCollection",
+      "description": "User-curated themed anime or manga shelf.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "description", "isPublic", "createdAt", "updatedAt"]
+    },
+    "CollectionItem": {
+      "title": "CollectionItem",
+      "description": "Anime or manga entry saved inside a custom collection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collectionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaId": { "type": "integer" },
+        "mediaType": { "type": "string", "enum": ["ANIME", "MANGA"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "coverImage": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "collectionId", "mediaId", "mediaType", "title", "coverImage", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Community review for an anime or manga title with spoiler toggle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "mediaId": { "type": "integer" },
+        "mediaType": { "type": "string", "enum": ["ANIME", "MANGA"] },
+        "mediaTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "mediaCover": { "type": "string", "maxLength": 600 },
+        "rating": { "type": "number" },
+        "summary": { "type": "string", "minLength": 4, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 20, "maxLength": 4000 },
+        "hasSpoilers": { "type": "boolean" },
+        "likesCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["published", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorUsername", "authorAvatar", "mediaId", "mediaType", "mediaTitle", "mediaCover", "rating", "summary", "body", "hasSpoilers", "likesCount", "status", "createdAt", "updatedAt"]
+    },
+    "ReviewLike": {
+      "title": "ReviewLike",
+      "description": "Like interaction on a review keyed by liker UID.",
+      "type": "object",
+      "properties": {
+        "reviewId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reviewId", "userId", "createdAt"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Social feed post, discussion, recommendation, or list update.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "kind": { "type": "string", "enum": ["post", "discussion", "recommendation", "list_update"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "mediaId": { "type": "integer" },
+        "mediaType": { "type": "string", "enum": ["", "ANIME", "MANGA"] },
+        "mediaTitle": { "type": "string", "maxLength": 200 },
+        "mediaCover": { "type": "string", "maxLength": 600 },
+        "hasSpoilers": { "type": "boolean" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["visible", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorUsername", "authorAvatar", "kind", "title", "body", "mediaId", "mediaType", "mediaTitle", "mediaCover", "hasSpoilers", "likesCount", "commentsCount", "status", "createdAt", "updatedAt"]
+    },
+    "ActivityComment": {
+      "title": "ActivityComment",
+      "description": "Reply comment on a community activity or discussion.",
+      "type": "object",
+      "properties": {
+        "activityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "hasSpoilers": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["activityId", "userId", "authorUsername", "authorAvatar", "body", "hasSpoilers", "createdAt"]
+    },
+    "ActivityLike": {
+      "title": "ActivityLike",
+      "description": "Like interaction on an activity post keyed by liker UID.",
+      "type": "object",
+      "properties": {
+        "activityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["activityId", "userId", "createdAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Directed follower relationship between two user accounts.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "followingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "followerUsername": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "followingUsername": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "followingId", "followerUsername", "followingUsername", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Private user notification for follows, likes, comments, or moderation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["follow", "like", "comment", "review_like", "system"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "linkView": { "type": "string", "maxLength": 40 },
+        "linkId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "actorId", "type", "message", "linkView", "linkId", "read", "createdAt", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Content or user moderation report.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUsername": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "targetType": { "type": "string", "enum": ["review", "activity", "comment", "user"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reporterUsername", "targetType", "targetId", "reason", "status", "resolutionNote", "createdAt", "updatedAt"]
+    },
+    "CustomCatalogItem": {
+      "title": "CustomCatalogItem",
+      "description": "Administrator-curated anime or manga title.",
+      "type": "object",
+      "properties": {
+        "mediaId": { "type": "integer" },
+        "type": { "type": "string", "enum": ["ANIME", "MANGA"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "format": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["RELEASING", "FINISHED", "NOT_YET_RELEASED", "HIATUS", "CANCELLED"] },
+        "releaseYear": { "type": "integer" },
+        "episodes": { "type": "integer" },
+        "chapters": { "type": "integer" },
+        "averageScore": { "type": "number" },
+        "genres": { "type": "array" },
+        "studios": { "type": "array" },
+        "coverImage": { "type": "string", "maxLength": 600 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mediaId", "type", "title", "format", "status", "releaseYear", "episodes", "chapters", "averageScore", "genres", "studios", "coverImage", "description", "createdByUserId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user profiles without PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Strictly isolated private PII document per user."
+    },
+    "/users/{userId}/listEntries/{mediaId}": {
+      "schema": { "$ref": "#/entities/ListEntry" },
+      "description": "User's personal anime and manga tracking entries."
+    },
+    "/users/{userId}/favourites/{mediaId}": {
+      "schema": { "$ref": "#/entities/FavouriteMedia" },
+      "description": "User's pinned favourite anime and manga."
+    },
+    "/users/{userId}/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/CustomCollection" },
+      "description": "User's custom themed collections."
+    },
+    "/users/{userId}/collections/{collectionId}/items/{mediaId}": {
+      "schema": { "$ref": "#/entities/CollectionItem" },
+      "description": "Media items inside a user's custom collection."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator role registry."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Community reviews on anime and manga."
+    },
+    "/reviews/{reviewId}/likes/{likerUid}": {
+      "schema": { "$ref": "#/entities/ReviewLike" },
+      "description": "Likes on community reviews."
+    },
+    "/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Social feed posts, discussions, recommendations, and list updates."
+    },
+    "/activities/{activityId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/ActivityComment" },
+      "description": "Comments on community activities."
+    },
+    "/activities/{activityId}/likes/{likerUid}": {
+      "schema": { "$ref": "#/entities/ActivityLike" },
+      "description": "Likes on community activities."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/Follow" },
+      "description": "User follow relationships."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Private user notifications."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Moderation reports submitted by users."
+    },
+    "/customCatalog/{mediaId}": {
+      "schema": { "$ref": "#/entities/CustomCatalogItem" },
+      "description": "Admin-managed custom anime and manga catalog entries."
+    }
+  }
+}

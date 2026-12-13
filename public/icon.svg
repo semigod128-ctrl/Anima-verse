@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#131B2B" />
+      <stop offset="100%" stop-color="#0B0F17" />
+    </linearGradient>
+    <linearGradient id="rose" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB7185" />
+      <stop offset="100%" stop-color="#E11D48" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#1E293B" stroke-width="6" />
+  <!-- Stylized A -->
+  <path d="M118 364 L196 148 L242 148 L320 364 L272 364 L256 316 L182 316 L166 364 Z M195 276 L243 276 L219 202 Z" fill="#F8FAFC" />
+  <!-- Stylized V accent in Rose -->
+  <path d="M276 148 L322 148 L356 266 L390 148 L434 148 L378 364 L334 364 Z" fill="url(#rose)" />
+  <!-- Subtle accent bar -->
+  <rect x="118" y="388" width="276" height="12" rx="6" fill="url(#rose)" opacity="0.85" />
+</svg>
