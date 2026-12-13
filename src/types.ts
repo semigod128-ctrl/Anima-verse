@@ -1,5 +1,7 @@
 export type MediaType = 'ANIME' | 'MANGA';
 
+export type StreamAudioTrack = 'sub' | 'dub-en' | 'dub-hi';
+
 export type ListStatus =
   | 'watching'
   | 'completed'
@@ -11,6 +13,9 @@ export type ListStatus =
 export type AppView =
   | 'home'
   | 'daily'
+  | 'watch'
+  | 'watch-room'
+  | 'manga'
   | 'browse'
   | 'detail'
   | 'list'
@@ -78,6 +83,96 @@ export interface RelationEntry {
   releaseYear: number | null;
 }
 
+export interface MediaTrailer {
+  id: string;
+  site: 'youtube' | 'dailymotion';
+  thumbnail: string | null;
+  embedUrl: string;
+  watchUrl: string;
+}
+
+export interface StreamingEpisode {
+  title: string;
+  thumbnail: string | null;
+  url: string;
+  site: string;
+}
+
+export interface StreamingLink {
+  id: number;
+  site: string;
+  url: string;
+  color: string | null;
+  language: string | null;
+  notes: string | null;
+  isFree: boolean;
+}
+
+export interface WatchCardItem extends MediaSummary {
+  trailer: MediaTrailer | null;
+  streamingLinks: StreamingLink[];
+  streamingEpisodeCount: number;
+  hasFreeStream: boolean;
+}
+
+export interface WatchPlatformSummary {
+  site: string;
+  count: number;
+  isFree: boolean;
+}
+
+export interface WatchHubPayload {
+  airingNow: WatchCardItem[];
+  trendingWatch: WatchCardItem[];
+  topStreamed: WatchCardItem[];
+  platforms: WatchPlatformSummary[];
+  fetchedAt: string;
+}
+
+export interface MangaChapterSummary {
+  id: string;
+  chapter: string;
+  chapterNumber: number | null;
+  volume: string | null;
+  title: string;
+  pages: number;
+  publishedAt: string | null;
+  scanlationGroup: string | null;
+  externalUrl: string | null;
+  isHosted: boolean;
+}
+
+export interface MangaChapterCatalog {
+  mangadexId: string | null;
+  matchedTitle: string;
+  totalChapters: number;
+  hostedCount: number;
+  chapters: MangaChapterSummary[];
+  fetchedAt: string;
+}
+
+export interface MangaChapterPages {
+  chapterId: string;
+  pages: Array<{
+    index: number;
+    url: string;
+    proxyUrl: string;
+    hdUrl: string;
+    hdProxyUrl: string;
+  }>;
+  totalPages: number;
+}
+
+export interface MangaHubPayload {
+  trendingManga: MediaSummary[];
+  popularManga: MediaSummary[];
+  topRatedManga: MediaSummary[];
+  releasingManga: MediaSummary[];
+  manhwaWebtoons: MediaSummary[];
+  completedClassics: MediaSummary[];
+  fetchedAt: string;
+}
+
 export interface MediaDetail extends MediaSummary {
   synonyms: string[];
   meanScore: number | null;
@@ -102,6 +197,9 @@ export interface MediaDetail extends MediaSummary {
   recommendations: MediaSummary[];
   scoreDistribution: Array<{ score: number; amount: number }>;
   statusDistribution: Array<{ status: string; amount: number }>;
+  trailer?: MediaTrailer | null;
+  streamingEpisodes?: StreamingEpisode[];
+  streamingLinks?: StreamingLink[];
 }
 
 export interface FavouriteItem {

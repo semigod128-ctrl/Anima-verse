@@ -15,6 +15,8 @@ interface NavbarProps {
 const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
   { id: 'home', label: 'Discover' },
   { id: 'daily', label: 'Daily Feed' },
+  { id: 'watch', label: 'Watch' },
+  { id: 'manga', label: 'Manga' },
   { id: 'browse', label: 'Browse' },
   { id: 'list', label: 'My List' },
   { id: 'social', label: 'Social' },
@@ -84,10 +86,12 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
         </button>
 
         {/* Zone 2: Primary Navigation Links */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">
+        <nav className="hidden md:flex items-center gap-5" aria-label="Main navigation">
           {NAV_ITEMS.map((item) => {
             const isActive =
-              activeView === item.id || (item.id === 'home' && activeView === 'detail');
+              activeView === item.id ||
+              (item.id === 'home' && activeView === 'detail') ||
+              (item.id === 'watch' && activeView === 'watch-room');
             return (
               <button
                 key={item.id}
@@ -296,23 +300,27 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F17] px-4 py-3 flex flex-wrap gap-2">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onNavigate(item.id);
-              }}
-              className={`px-3 py-2 rounded-lg text-sm font-medium ${
-                activeView === item.id
-                  ? 'bg-rose-600 text-white'
-                  : 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-900'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              activeView === item.id || (item.id === 'watch' && activeView === 'watch-room');
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onNavigate(item.id);
+                }}
+                className={`px-3 py-2 rounded-lg text-sm font-medium ${
+                  isActive
+                    ? 'bg-rose-600 text-white'
+                    : 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-900'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
           <PWAInstallButton onAction={() => setMobileMenuOpen(false)} />
         </div>
       )}

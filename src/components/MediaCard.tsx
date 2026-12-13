@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Film, Plus, Star } from 'lucide-react';
+import { BookOpen, Check, Film, Plus, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { formatMediaFormat, formatStatusLabel, type MediaSummary } from '../types.ts';
 
@@ -7,9 +7,10 @@ interface MediaCardProps {
   media: MediaSummary;
   onSelect: (mediaId: number) => void;
   onQuickTrack: (media: MediaSummary) => void;
+  onReadManga?: (media: MediaSummary) => void;
 }
 
-export function MediaCard({ media, onSelect, onQuickTrack }: MediaCardProps) {
+export function MediaCard({ media, onSelect, onQuickTrack, onReadManga }: MediaCardProps) {
   const { myListMap } = useAuth();
   const [imgFailed, setImgFailed] = useState(false);
   const existingEntry = myListMap.get(media.id);
@@ -62,6 +63,22 @@ export function MediaCard({ media, onSelect, onQuickTrack }: MediaCardProps) {
             </span>
           </div>
         </button>
+
+        {media.type === 'MANGA' && onReadManga && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onReadManga(media);
+            }}
+            title={`Read ${media.title} in Manga Reader`}
+            aria-label={`Read ${media.title}`}
+            className="absolute top-2.5 left-2.5 h-8 px-2.5 rounded-lg bg-rose-600/95 hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-150 cursor-pointer shadow-sm"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            Read
+          </button>
+        )}
 
         <button
           type="button"

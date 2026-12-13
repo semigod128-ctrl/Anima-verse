@@ -5,6 +5,7 @@ import {
   Check,
   Clock,
   Flame,
+  Play,
   Plus,
   RefreshCw,
   Star,
@@ -22,7 +23,10 @@ import {
 
 interface DailyFeedPageProps {
   onSelectMedia: (mediaId: number) => void;
+  onWatchMedia: (mediaId: number, episode?: number) => void;
+  onReadManga: (media: MediaSummary) => void;
   onQuickTrack: (media: MediaSummary) => void;
+  onOpenWatch: () => void;
 }
 
 type FeedTab = 'schedule' | 'anime_updates' | 'manga_updates';
@@ -76,7 +80,13 @@ function formatLocalClock(airingAt: number): string {
   });
 }
 
-export function DailyFeedPage({ onSelectMedia, onQuickTrack }: DailyFeedPageProps) {
+export function DailyFeedPage({
+  onSelectMedia,
+  onWatchMedia,
+  onReadManga,
+  onQuickTrack,
+  onOpenWatch,
+}: DailyFeedPageProps) {
   const { myListMap } = useAuth();
   const [feed, setFeed] = useState<DailyFeedPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -174,7 +184,7 @@ export function DailyFeedPage({ onSelectMedia, onQuickTrack }: DailyFeedPageProp
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {feed?.fetchedAt && (
             <span className="text-xs font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">
               Updated{' '}
@@ -184,6 +194,14 @@ export function DailyFeedPage({ onSelectMedia, onQuickTrack }: DailyFeedPageProp
               })}
             </span>
           )}
+          <button
+            type="button"
+            onClick={onOpenWatch}
+            className="h-9 px-3.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Play className="w-3.5 h-3.5 fill-current" />
+            Free Watch Hub
+          </button>
           <button
             type="button"
             onClick={() => void loadFeed(true)}
@@ -409,27 +427,37 @@ export function DailyFeedPage({ onSelectMedia, onQuickTrack }: DailyFeedPageProp
                           {rel.text}
                         </span>
 
-                        <button
-                          type="button"
-                          onClick={() => onQuickTrack(item.media)}
-                          className={`h-7 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                            tracked
-                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                              : 'bg-slate-100 dark:bg-slate-800 hover:bg-rose-600 hover:text-white text-slate-700 dark:text-slate-200'
-                          }`}
-                        >
-                          {tracked ? (
-                            <>
-                              <Check className="w-3 h-3" />
-                              {tracked.progress}/{item.media.episodes ?? '?'}
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="w-3 h-3" />
-                              Track
-                            </>
-                          )}
-                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => onWatchMedia(item.media.id, item.episode)}
+                            className="h-7 px-2.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          >
+                            <Play className="w-3 h-3 fill-current" />
+                            Watch
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onQuickTrack(item.media)}
+                            className={`h-7 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                              tracked
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
+                            }`}
+                          >
+                            {tracked ? (
+                              <>
+                                <Check className="w-3 h-3" />
+                                {tracked.progress}/{item.media.episodes ?? '?'}
+                              </>
+                            ) : (
+                              <>
+                                <Plus className="w-3 h-3" />
+                                Track
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </article>
@@ -466,6 +494,7 @@ export function DailyFeedPage({ onSelectMedia, onQuickTrack }: DailyFeedPageProp
                 media={media}
                 onSelect={onSelectMedia}
                 onQuickTrack={onQuickTrack}
+                onReadManga={onReadManga}
               />
             ))}
           </div>

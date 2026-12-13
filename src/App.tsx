@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AuthModal } from './components/AuthModal.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { ListEditorModal } from './components/ListEditorModal.tsx';
+import { MangaReaderModal } from './components/MangaReaderModal.tsx';
 import { Navbar } from './components/Navbar.tsx';
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { AuthProvider, useAuth } from './context/AuthContext.tsx';
@@ -10,19 +11,41 @@ import { AdminPage } from './pages/AdminPage.tsx';
 import { BrowsePage } from './pages/BrowsePage.tsx';
 import { DailyFeedPage } from './pages/DailyFeedPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
+import { MangaPage } from './pages/MangaPage.tsx';
 import { MediaDetailPage } from './pages/MediaDetailPage.tsx';
 import { ProfilePage } from './pages/ProfilePage.tsx';
 import { SettingsPage } from './pages/SettingsPage.tsx';
 import { SocialPage } from './pages/SocialPage.tsx';
 import { StatsPage } from './pages/StatsPage.tsx';
 import { TrackerPage } from './pages/TrackerPage.tsx';
-import type { AppView, BrowseParams, MediaSummary } from './types.ts';
+import { WatchPage } from './pages/WatchPage.tsx';
+import { WatchRoomPage } from './pages/WatchRoomPage.tsx';
+import type { AppView, BrowseParams, MediaSummary, StreamAudioTrack } from './types.ts';
+
+const STREAM_AUDIO_STORAGE_KEY = 'animeverse:stream-audio:v1';
+
+function readStoredAudioTrack(): StreamAudioTrack {
+  try {
+    const raw = window.localStorage.getItem(STREAM_AUDIO_STORAGE_KEY);
+    if (raw === 'dub-en' || raw === 'dub-hi' || raw === 'sub') return raw;
+  } catch {
+    // ignore
+  }
+  return 'sub';
+}
 
 function AnimeVerseShell() {
   const { user, myListMap, openAuthModal } = useAuth();
   const [activeView, setActiveView] = useState<AppView>('home');
   const [previousView, setPreviousView] = useState<AppView>('home');
   const [selectedMediaId, setSelectedMediaId] = useState<number | null>(null);
+  const [watchMediaId, setWatchMediaId] = useState<number | null>(null);
+  const [watchEpisode, setWatchEpisode] = useState<number | undefined>(undefined);
+  const [watchAudio, setWatchAudio] = useState<StreamAudioTrack>(() => readStoredAudioTrack());
+  const [readingManga, setReadingManga] = useState<{
+    media: MediaSummary;
+    initialChapter?: number;
+  } | null>(null);
   const [selectedUsername, setSelectedUsername] = useState<string>('');
   const [browseParams, setBrowseParams] = useState<BrowseParams>({
     type: 'ANIME',
@@ -59,6 +82,30 @@ function AnimeVerseShell() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleChangeAudioTrack = (track: StreamAudioTrack) => {
+    setWatchAudio(track);
+    try {
+      window.localStorage.setItem(STREAM_AUDIO_STORAGE_KEY, track);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleWatchMedia = (mediaId: number, episode?: number, audio?: StreamAudioTrack) => {
+    setPreviousView(activeView === 'watch-room' ? previousView : activeView);
+    setWatchMediaId(mediaId);
+    setWatchEpisode(episode);
+    if (audio) {
+      handleChangeAudioTrack(audio);
+    }
+    setActiveView('watch-room');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleReadManga = (media: MediaSummary, initialChapter?: number) => {
+    setReadingManga({ media, initialChapter });
+  };
+
   const handleQuickTrack = (media: MediaSummary) => {
     if (!user) {
       openAuthModal('login');
@@ -87,16 +134,58 @@ function AnimeVerseShell() {
         {activeView === 'home' && (
           <HomePage
             onSelectMedia={handleSelectMedia}
+            onWatchMedia={handleWatchMedia}
+            onReadManga={handleReadManga}
             onQuickTrack={handleQuickTrack}
             onOpenBrowse={handleOpenBrowse}
             onOpenDailyFeed={() => navigate('daily')}
+            onOpenWatch={() => navigate('watch')}
+            onOpenManga={() => navigate('manga')}
           />
         )}
 
         {activeView === 'daily' && (
           <DailyFeedPage
             onSelectMedia={handleSelectMedia}
+            onWatchMedia={handleWatchMedia}
+            onReadManga={handleReadManga}
             onQuickTrack={handleQuickTrack}
+            onOpenWatch={() => navigate('watch')}
+          />
+        )}
+
+        {activeView === 'watch' && (
+          <WatchPage
+            audioTrack={watchAudio}
+            onChangeAudioTrack={handleChangeAudioTrack}
+            onWatchMedia={handleWatchMedia}
+            onSelectMedia={handleSelectMedia}
+            onQuickTrack={handleQuickTrack}
+            onOpenDailyFeed={() => navigate('daily')}
+          />
+        )}
+
+        {activeView === 'watch-room' && watchMediaId !== null && (
+          <WatchRoomPage
+            mediaId={watchMediaId}
+            initialEpisode={watchEpisode}
+            audioTrack={watchAudio}
+            onChangeAudioTrack={handleChangeAudioTrack}
+            onBack={() =>
+              setActiveView(previousView === 'watch-room' ? 'watch' : previousView)
+            }
+            onWatchMedia={handleWatchMedia}
+            onSelectMedia={handleSelectMedia}
+            onQuickTrack={handleQuickTrack}
+          />
+        )}
+
+        {activeView === 'manga' && (
+          <MangaPage
+            onSelectMedia={handleSelectMedia}
+            onReadManga={handleReadManga}
+            onQuickTrack={handleQuickTrack}
+            onOpenBrowse={handleOpenBrowse}
           />
         )}
 
@@ -105,6 +194,7 @@ function AnimeVerseShell() {
             initialParams={browseParams}
             onSelectMedia={handleSelectMedia}
             onQuickTrack={handleQuickTrack}
+            onReadManga={handleReadManga}
           />
         )}
 
@@ -113,6 +203,8 @@ function AnimeVerseShell() {
             mediaId={selectedMediaId}
             onBack={() => setActiveView(previousView === 'detail' ? 'home' : previousView)}
             onSelectMedia={handleSelectMedia}
+            onWatchMedia={handleWatchMedia}
+            onReadManga={handleReadManga}
             onQuickTrack={handleQuickTrack}
             onSelectProfile={handleSelectProfile}
             refreshSignal={refreshSignal}
@@ -123,6 +215,7 @@ function AnimeVerseShell() {
           <TrackerPage
             onSelectMedia={handleSelectMedia}
             onEditEntry={handleQuickTrack}
+            onReadManga={handleReadManga}
             onOpenBrowse={() => handleOpenBrowse({ type: 'ANIME', sort: 'TRENDING_DESC' })}
             refreshSignal={refreshSignal}
           />
@@ -167,7 +260,21 @@ function AnimeVerseShell() {
             <span aria-hidden="true">·</span>
             <span>Live metadata powered by the AniList GraphQL API</span>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
+            <button
+              type="button"
+              onClick={() => navigate('daily')}
+              className="hover:text-slate-900 dark:hover:text-white cursor-pointer"
+            >
+              Daily Feed
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('watch')}
+              className="hover:text-slate-900 dark:hover:text-white cursor-pointer"
+            >
+              Watch Free
+            </button>
             <button
               type="button"
               onClick={() => handleOpenBrowse({ type: 'ANIME', sort: 'TRENDING_DESC' })}
@@ -177,7 +284,7 @@ function AnimeVerseShell() {
             </button>
             <button
               type="button"
-              onClick={() => handleOpenBrowse({ type: 'MANGA', sort: 'POPULARITY_DESC' })}
+              onClick={() => navigate('manga')}
               className="hover:text-slate-900 dark:hover:text-white cursor-pointer"
             >
               Manga
@@ -209,6 +316,15 @@ function AnimeVerseShell() {
           existingEntry={myListMap.get(editingMedia.id) ?? null}
           onClose={() => setEditingMedia(null)}
           onSaved={() => setRefreshSignal((s) => s + 1)}
+        />
+      )}
+
+      {readingManga && (
+        <MangaReaderModal
+          media={readingManga.media}
+          initialChapter={readingManga.initialChapter}
+          onClose={() => setReadingManga(null)}
+          onProgressSynced={() => setRefreshSignal((s) => s + 1)}
         />
       )}
     </div>

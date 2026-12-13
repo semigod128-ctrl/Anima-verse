@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, CalendarDays, Clock, Plus, RefreshCw, Search, Star } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock, Play, Plus, RefreshCw, Search, Star } from 'lucide-react';
 import { motion } from 'motion/react';
 import { MediaCard } from '../components/MediaCard.tsx';
 import { apiRequest } from '../lib/api.ts';
@@ -17,9 +17,13 @@ import {
 
 interface HomePageProps {
   onSelectMedia: (mediaId: number) => void;
+  onWatchMedia: (mediaId: number, episode?: number) => void;
+  onReadManga: (media: MediaSummary) => void;
   onQuickTrack: (media: MediaSummary) => void;
   onOpenBrowse: (params: BrowseParams) => void;
   onOpenDailyFeed: () => void;
+  onOpenWatch: () => void;
+  onOpenManga: () => void;
 }
 
 interface CatalogSectionProps {
@@ -29,6 +33,7 @@ interface CatalogSectionProps {
   onExplore: () => void;
   onSelectMedia: (id: number) => void;
   onQuickTrack: (media: MediaSummary) => void;
+  onReadManga?: (media: MediaSummary) => void;
 }
 
 function CatalogSection({
@@ -38,6 +43,7 @@ function CatalogSection({
   onExplore,
   onSelectMedia,
   onQuickTrack,
+  onReadManga,
 }: CatalogSectionProps) {
   if (!Array.isArray(items) || items.length === 0) return null;
   return (
@@ -65,6 +71,7 @@ function CatalogSection({
             media={media}
             onSelect={onSelectMedia}
             onQuickTrack={onQuickTrack}
+            onReadManga={onReadManga}
           />
         ))}
       </div>
@@ -74,9 +81,13 @@ function CatalogSection({
 
 export function HomePage({
   onSelectMedia,
+  onWatchMedia,
+  onReadManga,
   onQuickTrack,
   onOpenBrowse,
   onOpenDailyFeed,
+  onOpenWatch,
+  onOpenManga,
 }: HomePageProps) {
   const [catalog, setCatalog] = useState<HomeCatalogData | null>(null);
   const [dailySchedule, setDailySchedule] = useState<DailyAiringItem[]>([]);
@@ -95,10 +106,9 @@ export function HomePage({
     setLoading(true);
     setError(null);
     try {
-      const [data, customItems, dailyData] = await Promise.all([
+      const [data, customItems] = await Promise.all([
         apiRequest<HomeCatalogData>('/api/anilist/home'),
         getCustomCatalogItems().catch(() => [] as MediaSummary[]),
-        apiRequest<DailyFeedPayload>('/api/anilist/daily-feed').catch(() => null),
       ]);
       if (!data || typeof data !== 'object' || !Array.isArray(data.trendingAnime)) {
         throw new Error('Catalog data returned an invalid format.');
@@ -115,6 +125,12 @@ export function HomePage({
         customCatalog: Array.isArray(customItems) ? customItems : [],
         fetchedAt: data.fetchedAt ?? new Date().toISOString(),
       });
+      setLoading(false);
+
+      // Load daily schedule right after home catalog to avoid parallel AniList burst limits
+      const dailyData = await apiRequest<DailyFeedPayload>('/api/anilist/daily-feed').catch(
+        () => null,
+      );
       if (dailyData && Array.isArray(dailyData.schedule)) {
         const nowSec = Math.floor(Date.now() / 1000);
         const upcomingOrRecent = dailyData.schedule.filter(
@@ -126,7 +142,6 @@ export function HomePage({
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load catalog');
-    } finally {
       setLoading(false);
     }
   };
@@ -246,8 +261,16 @@ export function HomePage({
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => onSelectMedia(heroItem.id)}
+                    onClick={() => onWatchMedia(heroItem.id, 1)}
                     className="h-11 px-6 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    Watch Free
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSelectMedia(heroItem.id)}
+                    className="h-11 px-5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Explore Title
                     <ArrowRight className="w-4 h-4" />
@@ -425,14 +448,24 @@ export function HomePage({
                       Freshly aired and upcoming episodes scheduled for today
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={onOpenDailyFeed}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 dark:text-rose-400 hover:text-rose-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Full 7-day feed
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-4 shrink-0">
+                    <button
+                      type="button"
+                      onClick={onOpenWatch}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      Free Watch Hub
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onOpenDailyFeed}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 dark:text-rose-400 hover:text-rose-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Full 7-day feed
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -485,12 +518,22 @@ export function HomePage({
                           >
                             {item.media.title}
                           </button>
-                          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 truncate">
-                            {aired ? 'Released today' : 'Airing soon'}
-                            {item.media.averageScore
-                              ? ` · ★ ${(item.media.averageScore / 10).toFixed(1)}`
-                              : ''}
-                          </p>
+                          <div className="mt-1 flex items-center justify-between gap-2">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                              {aired ? 'Released today' : 'Airing soon'}
+                              {item.media.averageScore
+                                ? ` · ★ ${(item.media.averageScore / 10).toFixed(1)}`
+                                : ''}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => onWatchMedia(item.media.id, item.episode)}
+                              className="h-6 px-2 rounded-md bg-rose-600/10 hover:bg-rose-600 text-rose-600 dark:text-rose-400 hover:text-white text-[11px] font-semibold inline-flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
+                            >
+                              <Play className="w-2.5 h-2.5 fill-current" />
+                              Watch
+                            </button>
+                          </div>
                         </div>
                       </div>
                     );
@@ -567,9 +610,10 @@ export function HomePage({
               title="Popular Manga"
               subtitle="Iconic manga and light novels loved by readers"
               items={catalog.popularManga}
-              onExplore={() => onOpenBrowse({ type: 'MANGA', sort: 'POPULARITY_DESC' })}
+              onExplore={onOpenManga}
               onSelectMedia={onSelectMedia}
               onQuickTrack={onQuickTrack}
+              onReadManga={onReadManga}
             />
 
             <CatalogSection
@@ -581,6 +625,7 @@ export function HomePage({
               }
               onSelectMedia={onSelectMedia}
               onQuickTrack={onQuickTrack}
+              onReadManga={onReadManga}
             />
 
             <CatalogSection

@@ -4,11 +4,18 @@ import { z } from 'zod';
 import {
   fetchDailyFeed,
   fetchHomeCatalog,
+  fetchMangaHub,
   fetchMediaDetail,
   fetchSuggestions,
+  fetchWatchHub,
   getAniListMeta,
   searchAniListMedia,
 } from './anilist.ts';
+import {
+  fetchMangaChapterPages,
+  fetchMangaChapters,
+  isAllowedMangaDexImageUrl,
+} from './mangadex.ts';
 import {
   generateSessionToken,
   generateShortCode,
@@ -133,6 +140,9 @@ function mapCustomToDetail(item: CustomCatalogRecord): MediaDetail {
     recommendations: [],
     scoreDistribution: [],
     statusDistribution: [],
+    trailer: null,
+    streamingEpisodes: [],
+    streamingLinks: [],
   };
 }
 
@@ -148,6 +158,21 @@ export function createApiRouter(): express.Router {
     res.json(getAniListMeta());
   });
 
+  const sendAniListError = (res: Response, label: string, fallbackMsg: string, error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error);
+    const isRateLimited = message.includes('429') || message.toLowerCase().includes('rate limit');
+    if (isRateLimited) {
+      console.warn(`${label}: upstream rate limit (429)`);
+      res.setHeader('Retry-After', '5');
+      res.status(429).json({
+        error: 'AniList is briefly busy due to high traffic. Please retry in a few seconds.',
+      });
+      return;
+    }
+    console.error(`${label}:`, error);
+    res.status(502).json({ error: fallbackMsg });
+  };
+
   router.get('/anilist/home', async (_req, res) => {
     try {
       const payload = await fetchHomeCatalog();
@@ -157,10 +182,12 @@ export function createApiRouter(): express.Router {
         customCatalog: customItems,
       });
     } catch (error) {
-      console.error('AniList home catalog error:', error);
-      res.status(502).json({
-        error: 'Unable to load live AniList data right now. Please try again in a moment.',
-      });
+      sendAniListError(
+        res,
+        'AniList home catalog error',
+        'Unable to load live AniList data right now. Please try again in a moment.',
+        error,
+      );
     }
   });
 
@@ -169,10 +196,128 @@ export function createApiRouter(): express.Router {
       const payload = await fetchDailyFeed();
       res.json(payload);
     } catch (error) {
-      console.error('AniList daily feed error:', error);
-      res.status(502).json({
-        error: 'Unable to load the daily updated feed right now. Please try again shortly.',
+      sendAniListError(
+        res,
+        'AniList daily feed error',
+        'Unable to load the daily updated feed right now. Please try again shortly.',
+        error,
+      );
+    }
+  });
+
+  router.get('/anilist/watch', async (_req, res) => {
+    try {
+      const payload = await fetchWatchHub();
+      res.json(payload);
+    } catch (error) {
+      sendAniListError(
+        res,
+        'AniList watch hub error',
+        'Unable to load the free watch & streaming hub right now. Please try again shortly.',
+        error,
+      );
+    }
+  });
+
+  router.get('/anilist/manga', async (_req, res) => {
+    try {
+      const payload = await fetchMangaHub();
+      res.json(payload);
+    } catch (error) {
+      sendAniListError(
+        res,
+        'AniList manga hub error',
+        'Unable to load the Manga hub right now. Please try again shortly.',
+        error,
+      );
+    }
+  });
+
+  // =========================================================================
+  // 1B. FREE MANGA READER (MANGADEX PUBLIC API + ALLOWLISTED IMAGE PROXY)
+  // =========================================================================
+
+  router.get('/manga/chapters', async (req, res) => {
+    try {
+      const title = typeof req.query.title === 'string' ? req.query.title.trim() : '';
+      const romaji = typeof req.query.romaji === 'string' ? req.query.romaji.trim() : undefined;
+      const anilistIdRaw =
+        typeof req.query.anilistId === 'string' ? Number(req.query.anilistId) : undefined;
+      if (title.length < 1 || title.length > 200) {
+        res.status(400).json({ error: 'A valid manga title is required.' });
+        return;
+      }
+      const catalog = await fetchMangaChapters({
+        title,
+        romaji,
+        anilistId:
+          anilistIdRaw && Number.isInteger(anilistIdRaw) && anilistIdRaw > 0
+            ? anilistIdRaw
+            : undefined,
       });
+      res.json(catalog);
+    } catch (error) {
+      console.error('Manga chapters lookup error:', error);
+      res.status(502).json({
+        error: 'Unable to fetch manga chapters right now. Please try again shortly.',
+      });
+    }
+  });
+
+  router.get('/manga/pages/:chapterId', async (req, res) => {
+    try {
+      const chapterId = String(req.params.chapterId || '').trim();
+      const pages = await fetchMangaChapterPages(chapterId);
+      res.json(pages);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Unable to load chapter pages.';
+      const status = msg.includes('Invalid chapter') ? 400 : 502;
+      res.status(status).json({ error: msg });
+    }
+  });
+
+  router.get('/manga/image', async (req, res) => {
+    try {
+      const src = typeof req.query.src === 'string' ? req.query.src : '';
+      const validated = isAllowedMangaDexImageUrl(src);
+      if (!validated) {
+        res.status(400).json({ error: 'Invalid or disallowed image source.' });
+        return;
+      }
+      const upstream = await fetch(validated.toString(), {
+        redirect: 'error',
+        headers: {
+          'User-Agent': 'AnimeVerse-Reader/1.0',
+          Accept: 'image/webp,image/apng,image/*,*/*;q=0.8',
+        },
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!upstream.ok) {
+        res.status(502).json({ error: 'Upstream page image unavailable.' });
+        return;
+      }
+      const contentType = upstream.headers.get('content-type') || '';
+      if (!contentType.toLowerCase().startsWith('image/')) {
+        res.status(502).json({ error: 'Upstream resource is not an image.' });
+        return;
+      }
+      const contentLength = Number(upstream.headers.get('content-length') || 0);
+      if (contentLength > 15 * 1024 * 1024) {
+        res.status(413).json({ error: 'Image exceeds maximum allowed size.' });
+        return;
+      }
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      if (buf.byteLength > 15 * 1024 * 1024) {
+        res.status(413).json({ error: 'Image exceeds maximum allowed size.' });
+        return;
+      }
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.send(buf);
+    } catch (error) {
+      console.error('Manga image proxy error:', error);
+      res.status(502).json({ error: 'Failed to retrieve manga page image.' });
     }
   });
 

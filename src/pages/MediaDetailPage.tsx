@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   BookmarkPlus,
+  BookOpen,
+  ExternalLink,
   Eye,
   EyeOff,
   Flag,
   FolderPlus,
   Heart,
+  Play,
   Star,
   ThumbsUp,
   Trash2,
@@ -43,12 +46,15 @@ import {
   type MediaDetail,
   type MediaSummary,
   type ReviewItem,
+  type StreamAudioTrack,
 } from '../types.ts';
 
 interface MediaDetailPageProps {
   mediaId: number;
   onBack: () => void;
   onSelectMedia: (id: number) => void;
+  onWatchMedia: (mediaId: number, episode?: number, audio?: StreamAudioTrack) => void;
+  onReadManga: (media: MediaSummary, initialChapter?: number) => void;
   onQuickTrack: (media: MediaSummary) => void;
   onSelectProfile: (username: string) => void;
   refreshSignal: number;
@@ -72,6 +78,8 @@ export function MediaDetailPage({
   mediaId,
   onBack,
   onSelectMedia,
+  onWatchMedia,
+  onReadManga,
   onQuickTrack,
   onSelectProfile,
   refreshSignal,
@@ -400,10 +408,48 @@ export function MediaDetailPage({
             </div>
 
             <div className="flex flex-col gap-2">
+              {media.type === 'ANIME' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onWatchMedia(
+                      media.id,
+                      viewerState.listEntry
+                        ? Math.max(1, viewerState.listEntry.progress + 1)
+                        : 1,
+                    )
+                  }
+                  className="w-full h-10 px-4 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  Open Free Watch Room
+                </button>
+              )}
+
+              {media.type === 'MANGA' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onReadManga(
+                      media,
+                      viewerState.listEntry && viewerState.listEntry.progress > 0
+                        ? viewerState.listEntry.progress
+                        : undefined,
+                    )
+                  }
+                  className="w-full h-10 px-4 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  {viewerState.listEntry && viewerState.listEntry.progress > 0
+                    ? `Resume Ch. ${viewerState.listEntry.progress}`
+                    : 'Open Manga Reader'}
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => onQuickTrack(media)}
-                className="w-full h-10 px-4 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full h-10 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121824] text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <BookmarkPlus className="w-4 h-4" />
                 {viewerState.listEntry
@@ -602,6 +648,143 @@ export function MediaDetailPage({
                   </div>
                 </section>
 
+                {/* Free Watch & Official Streaming */}
+                {media.type === 'ANIME' && (
+                  <section className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121824] space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-lg font-bold text-slate-950 dark:text-white">
+                          Watch Free &amp; Official Streaming
+                        </h2>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          100% free cinema room with Sub (JP), English Dub, and Hindi Dub streaming channels plus built-in HTML5 player.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {(
+                          [
+                            { id: 'sub', label: 'Watch Sub' },
+                            { id: 'dub-en', label: 'English Dub' },
+                            { id: 'dub-hi', label: 'Hindi Dub' },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() =>
+                              onWatchMedia(
+                                media.id,
+                                viewerState.listEntry
+                                  ? Math.max(1, viewerState.listEntry.progress + 1)
+                                  : 1,
+                                opt.id,
+                              )
+                            }
+                            className={`h-9 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                              opt.id === 'sub'
+                                ? 'bg-rose-600 hover:bg-rose-500 text-white'
+                                : 'border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 hover:border-rose-500/60 text-slate-800 dark:text-slate-100'
+                            }`}
+                          >
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                          `${media.title} official anime episode 1`,
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="h-9 px-3.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                      >
+                        <span>YouTube Official Free</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+
+                      {[...(media.streamingLinks ?? [])]
+                        .sort((a, b) => Number(b.isFree) - Number(a.isFree))
+                        .filter((link) => {
+                          try {
+                            const u = new URL(link.url);
+                            return u.protocol === 'https:' || u.protocol === 'http:';
+                          } catch {
+                            return false;
+                          }
+                        })
+                        .map((link) => (
+                          <a
+                            key={link.id}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`h-9 px-3.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                              link.isFree
+                                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
+                                : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-rose-500/50'
+                            }`}
+                          >
+                            <span>
+                              {link.site}
+                              {link.isFree ? ' · Free' : ''}
+                            </span>
+                            <ExternalLink className="w-3.5 h-3.5 opacity-75" />
+                          </a>
+                        ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* Immersive Manga Reader Card */}
+                {media.type === 'MANGA' && (
+                  <section className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121824] space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-lg font-bold text-slate-950 dark:text-white">
+                          Immersive Manga Reader
+                        </h2>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          Chapter selection, single-page / double-spread / vertical strip modes, and automatic reading progress sync.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onReadManga(
+                            media,
+                            viewerState.listEntry && viewerState.listEntry.progress > 0
+                              ? viewerState.listEntry.progress
+                              : undefined,
+                          )
+                        }
+                        className="h-9 px-4 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        {viewerState.listEntry && viewerState.listEntry.progress > 0
+                          ? `Continue Chapter ${viewerState.listEntry.progress}`
+                          : 'Start Reading Free'}
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums pt-1 border-t border-slate-100 dark:border-slate-800/80">
+                      <span>
+                        Progress:{' '}
+                        <strong className="text-slate-950 dark:text-white">
+                          {viewerState.listEntry?.progress ?? 0} / {media.chapters ?? '?'} chapters
+                        </strong>
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-sans">RTL &amp; LTR support</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-sans">Keyboard &amp; click page-flip</span>
+                    </div>
+                  </section>
+                )}
+
                 {/* Tags */}
                 {media.tags.length > 0 && (
                   <section>
@@ -723,6 +906,7 @@ export function MediaDetailPage({
                           media={rec}
                           onSelect={onSelectMedia}
                           onQuickTrack={onQuickTrack}
+                          onReadManga={onReadManga}
                         />
                       ))}
                     </div>

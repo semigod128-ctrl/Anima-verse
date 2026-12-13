@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { FolderPlus, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { BookOpen, FolderPlus, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import {
   createCollection,
@@ -21,6 +21,7 @@ import {
 interface TrackerPageProps {
   onSelectMedia: (id: number) => void;
   onEditEntry: (media: MediaSummary) => void;
+  onReadManga: (media: MediaSummary, initialChapter?: number) => void;
   onOpenBrowse: () => void;
   refreshSignal: number;
 }
@@ -38,6 +39,7 @@ const STATUS_TABS: Array<{ id: 'all' | ListStatus; label: string }> = [
 export function TrackerPage({
   onSelectMedia,
   onEditEntry,
+  onReadManga,
   onOpenBrowse,
   refreshSignal,
 }: TrackerPageProps) {
@@ -400,6 +402,46 @@ export function TrackerPage({
                       </div>
 
                       <div className="flex items-center gap-1.5">
+                        {entry.mediaType === 'MANGA' && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onReadManga(
+                                {
+                                  id: entry.mediaId,
+                                  type: 'MANGA',
+                                  title: entry.title,
+                                  englishTitle: entry.title,
+                                  romajiTitle: entry.title,
+                                  nativeTitle: null,
+                                  coverImage: entry.coverImage,
+                                  coverColor: null,
+                                  bannerImage: null,
+                                  averageScore: entry.averageScore,
+                                  popularity: 0,
+                                  favourites: 0,
+                                  releaseYear: entry.releaseYear,
+                                  season: null,
+                                  episodes: null,
+                                  chapters: entry.totalEpisodes,
+                                  volumes: null,
+                                  duration: entry.duration,
+                                  format: entry.format,
+                                  status: null,
+                                  genres: entry.genres,
+                                  studios: entry.studios,
+                                  description: '',
+                                },
+                                entry.progress > 0 ? entry.progress : 1,
+                              )
+                            }
+                            title={`Resume reading ${entry.title}`}
+                            className="h-8 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          >
+                            <BookOpen className="w-3.5 h-3.5" />
+                            Read
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleQuickIncrement(entry)}

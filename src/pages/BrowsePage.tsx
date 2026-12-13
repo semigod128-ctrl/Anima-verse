@@ -9,6 +9,7 @@ interface BrowsePageProps {
   initialParams: BrowseParams;
   onSelectMedia: (id: number) => void;
   onQuickTrack: (media: MediaSummary) => void;
+  onReadManga: (media: MediaSummary) => void;
 }
 
 interface MetaPayload {
@@ -33,7 +34,12 @@ interface SearchResponse {
 
 const YEARS = Array.from({ length: 42 }, (_, i) => String(2027 - i));
 
-export function BrowsePage({ initialParams, onSelectMedia, onQuickTrack }: BrowsePageProps) {
+export function BrowsePage({
+  initialParams,
+  onSelectMedia,
+  onQuickTrack,
+  onReadManga,
+}: BrowsePageProps) {
   const [meta, setMeta] = useState<MetaPayload | null>(null);
   const [searchInput, setSearchInput] = useState(initialParams.search ?? '');
   const [filters, setFilters] = useState<BrowseParams>({
@@ -410,6 +416,7 @@ export function BrowsePage({ initialParams, onSelectMedia, onQuickTrack }: Brows
                 media={media}
                 onSelect={onSelectMedia}
                 onQuickTrack={onQuickTrack}
+                onReadManga={onReadManga}
               />
             ))}
           </div>

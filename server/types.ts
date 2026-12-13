@@ -66,6 +66,62 @@ export interface RelationEntry {
   releaseYear: number | null;
 }
 
+export interface MediaTrailer {
+  id: string;
+  site: 'youtube' | 'dailymotion';
+  thumbnail: string | null;
+  embedUrl: string;
+  watchUrl: string;
+}
+
+export interface StreamingEpisode {
+  title: string;
+  thumbnail: string | null;
+  url: string;
+  site: string;
+}
+
+export interface StreamingLink {
+  id: number;
+  site: string;
+  url: string;
+  color: string | null;
+  language: string | null;
+  notes: string | null;
+  isFree: boolean;
+}
+
+export interface WatchCardItem extends MediaSummary {
+  trailer: MediaTrailer | null;
+  streamingLinks: StreamingLink[];
+  streamingEpisodeCount: number;
+  hasFreeStream: boolean;
+}
+
+export interface WatchPlatformSummary {
+  site: string;
+  count: number;
+  isFree: boolean;
+}
+
+export interface WatchHubPayload {
+  airingNow: WatchCardItem[];
+  trendingWatch: WatchCardItem[];
+  topStreamed: WatchCardItem[];
+  platforms: WatchPlatformSummary[];
+  fetchedAt: string;
+}
+
+export interface MangaHubPayload {
+  trendingManga: MediaSummary[];
+  popularManga: MediaSummary[];
+  topRatedManga: MediaSummary[];
+  releasingManga: MediaSummary[];
+  manhwaWebtoons: MediaSummary[];
+  completedClassics: MediaSummary[];
+  fetchedAt: string;
+}
+
 export interface MediaDetail extends MediaSummary {
   synonyms: string[];
   meanScore: number | null;
@@ -90,6 +146,9 @@ export interface MediaDetail extends MediaSummary {
   recommendations: MediaSummary[];
   scoreDistribution: Array<{ score: number; amount: number }>;
   statusDistribution: Array<{ status: string; amount: number }>;
+  trailer: MediaTrailer | null;
+  streamingEpisodes: StreamingEpisode[];
+  streamingLinks: StreamingLink[];
 }
 
 export interface UserRecord {
