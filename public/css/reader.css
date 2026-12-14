@@ -1,0 +1,150 @@
+/* ==========================================================================
+   AnimeVerse — Immersive Manga Reader Modal Styles
+   ========================================================================== */
+
+.reader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  background: #050608;
+  color: #f8fafc;
+}
+
+.reader-overlay[data-reader-theme='obsidian'] {
+  background: #0f1420;
+  color: #f1f5f9;
+}
+
+.reader-overlay[data-reader-theme='paper'] {
+  background: #f4efe6;
+  color: #1e293b;
+}
+
+.reader-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(11, 15, 23, 0.92);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  color: #f8fafc;
+  flex-shrink: 0;
+}
+
+.reader-bar-bottom {
+  border-bottom: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.reader-stage {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.reader-stage.is-vertical {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.reader-page-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.reader-page-img {
+  display: block;
+  user-select: none;
+  border-radius: 4px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.reader-page-img.fit-height {
+  max-height: calc(100vh - 148px);
+  width: auto;
+  max-width: 100%;
+}
+
+.reader-page-img.fit-width {
+  width: min(100%, 980px);
+  height: auto;
+}
+
+.reader-page-img.fit-original {
+  width: auto;
+  height: auto;
+  max-width: none;
+}
+
+.reader-drawer {
+  position: fixed;
+  top: 56px;
+  bottom: 56px;
+  left: 0;
+  width: min(360px, 92vw);
+  background: #101622;
+  border-right: 1px solid rgba(148, 163, 184, 0.2);
+  color: #f8fafc;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 10px;
+}
+
+.reader-settings-panel {
+  position: fixed;
+  top: 56px;
+  right: 16px;
+  width: min(320px, 92vw);
+  background: #101622;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  color: #f8fafc;
+  z-index: 85;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-lg);
+}
+
+.chapter-list-scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chapter-row-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.chapter-row-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}

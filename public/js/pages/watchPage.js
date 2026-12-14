@@ -1,13 +1,13 @@
-/** Free Anime Watch Hub & Watch Room (Sub, English Dub, Hindi Dub) — Pure Vanilla JS. */
+/** Free Anime Watch Hub & Watch Room (Sub, English Dub, Hindi Dub) Page Controller. */
 
+import { apiFetch } from '../api.js';
 import {
-  apiFetch,
   convertSrtToVtt,
   esc,
   formatMediaFormat,
   safeUrl,
   showToast,
-} from './utils.js';
+} from '../utils.js';
 
 export const AUDIO_TRACKS = [
   { id: 'sub', label: 'Sub (JP)', short: 'Sub', desc: 'Original Japanese audio with subtitles' },
@@ -143,7 +143,6 @@ export function createWatchController(ctx) {
   let hubCache = null;
   let platformFilter = 'FREE_ONLY';
 
-  // Active Watch Room state & object URL registry for strict cleanup
   let roomState = null;
   const activeObjectUrls = {
     videos: { sub: null, 'dub-en': null, 'dub-hi': null },
@@ -347,7 +346,7 @@ export function createWatchController(ctx) {
       mediaId,
       media: null,
       episode: Math.max(1, Number(initialEpisode) || 1),
-      mode: 'trailer', // 'trailer' | 'cinema'
+      mode: 'trailer',
       ccEnabled: true,
       subtitleLabel: '',
       trackNames: { sub: '', 'dub-en': '', 'dub-hi': '' },
@@ -428,7 +427,6 @@ export function createWatchController(ctx) {
 
         <div class="watch-room-grid">
           <div style="display:flex;flex-direction:column;gap:20px;">
-            <!-- Player Stage -->
             <div class="player-stage">
               <div class="player-viewport">
                 ${
@@ -499,7 +497,6 @@ export function createWatchController(ctx) {
               }
             </div>
 
-            <!-- Action & Progress Sync Bar -->
             <div class="panel-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
               <div>
                 <div style="font-weight:700;">Episode ${esc(roomState.episode)} Progress Sync</div>
@@ -517,7 +514,6 @@ export function createWatchController(ctx) {
               </div>
             </div>
 
-            <!-- Tailored Free Sub / English Dub / Hindi Dub Links -->
             <div class="panel-card">
               <h2 class="section-title" style="font-size:1.1rem;">
                 Free ${esc(audioShort)} Watch Sources for Episode ${esc(roomState.episode)}
@@ -553,7 +549,6 @@ export function createWatchController(ctx) {
             </div>
           </div>
 
-          <!-- Episode Selector Sidebar -->
           <aside class="panel-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
               <h2 class="section-title" style="font-size:1.05rem;">Episodes</h2>
@@ -573,7 +568,6 @@ export function createWatchController(ctx) {
       </div>
     `;
 
-    // Restore playback timestamp seamlessly when switching Sub/Eng Dub/Hindi Dub video tracks
     const videoEl = container.querySelector('#wr-video-el');
     if (videoEl && roomState.resumeTimeSec > 0) {
       const targetSec = roomState.resumeTimeSec;

@@ -1,6 +1,7 @@
-/** Immersive Free Manga Reader Modal (Pure Vanilla JS ES Module). */
+/** Immersive Free Manga Reader Modal Component (Pure ES Module JS). */
 
-import { apiFetch, esc, safeUrl, showToast } from './utils.js';
+import { apiFetch } from '../api.js';
+import { esc, safeUrl, showToast } from '../utils.js';
 
 const PREFS_KEY = 'animeverse:reader-prefs:v1';
 const BOOKMARK_KEY = 'animeverse:reader-bookmarks:v1';
@@ -145,7 +146,6 @@ export function createMangaReaderController({ onSyncProgress }) {
       void maybeAutoSync();
       return;
     }
-    // Move to adjacent chapter automatically when stepping past bounds
     if (state.chapters.length > 1 && state.activeChapter) {
       const idx = state.chapters.findIndex((c) => c.id === state.activeChapter.id);
       const nextChIdx = idx + (delta > 0 ? 1 : -1);
@@ -540,7 +540,6 @@ export function createMangaReaderController({ onSyncProgress }) {
       </div>
     `;
 
-    // Bind fallback image error handler safely without inline JS attributes
     root.querySelectorAll('img[data-fallback-src]').forEach((img) => {
       img.addEventListener('error', () => {
         const fb = img.getAttribute('data-fallback-src');
@@ -551,7 +550,6 @@ export function createMangaReaderController({ onSyncProgress }) {
       });
     });
 
-    // Click-zone navigation on stage
     const stage = root.querySelector('#reader-stage-area');
     if (stage && state.mode !== 'vertical' && state.pages.length > 0) {
       stage.addEventListener('click', (ev) => {
@@ -569,7 +567,6 @@ export function createMangaReaderController({ onSyncProgress }) {
       });
     }
 
-    // Bind button actions
     root.querySelectorAll('[data-reader-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const act = btn.getAttribute('data-reader-action');
@@ -666,7 +663,6 @@ export function createMangaReaderController({ onSyncProgress }) {
       state.matchedTitle = catalog?.matchedTitle || state.media.title;
       state.loadingChapters = false;
 
-      // Auto-select initial chapter: explicit initialChapter -> saved local bookmark -> first hosted chapter
       const bookmarks = readJsonStorage(BOOKMARK_KEY, {});
       const bm = bookmarks[String(state.media.id)];
       let chosen = null;

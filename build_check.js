@@ -1,4 +1,4 @@
-/** Pure HTML/CSS/JS build & syntax verifier for AnimeVerse. */
+/** Pure HTML/CSS/JS modular structure verifier & static bundle builder for AnimeVerse. */
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -8,45 +8,58 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname);
-const DIST = path.join(ROOT, 'dist');
+const PUBLIC_DIR = path.join(ROOT, 'public');
+const DIST_DIR = path.join(ROOT, 'dist');
 
 const requiredFiles = [
-  'index.html',
-  'styles.css',
-  'app.js',
-  'js/utils.js',
-  'js/reader.js',
-  'js/watch.js',
+  'public/index.html',
+  'public/css/main.css',
+  'public/css/tokens.css',
+  'public/css/layout.css',
+  'public/css/components.css',
+  'public/css/reader.css',
+  'public/js/main.js',
+  'public/js/state.js',
+  'public/js/api.js',
+  'public/js/utils.js',
 ];
 
 for (const rel of requiredFiles) {
   const full = path.join(ROOT, rel);
   if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
-    console.error(`Missing required file: ${rel}`);
+    console.error(`Missing required frontend file: ${rel}`);
     process.exit(1);
   }
 }
 
-const jsFiles = ['app.js', 'js/utils.js', 'js/reader.js', 'js/watch.js'];
-for (const rel of jsFiles) {
-  execFileSync(process.execPath, ['--check', path.join(ROOT, rel)], { stdio: 'inherit' });
+function collectJsFiles(dir) {
+  const results = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectJsFiles(full));
+    } else if (entry.isFile() && entry.name.endsWith('.js')) {
+      results.push(full);
+    }
+  }
+  return results;
 }
 
-// Assemble clean static production bundle in dist/
-fs.rmSync(DIST, { recursive: true, force: true });
-fs.mkdirSync(path.join(DIST, 'js'), { recursive: true });
-
-fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(DIST, 'index.html'));
-fs.copyFileSync(path.join(ROOT, 'styles.css'), path.join(DIST, 'styles.css'));
-fs.copyFileSync(path.join(ROOT, 'app.js'), path.join(DIST, 'app.js'));
-
-for (const file of ['utils.js', 'reader.js', 'watch.js']) {
-  fs.copyFileSync(path.join(ROOT, 'js', file), path.join(DIST, 'js', file));
+const jsDir = path.join(PUBLIC_DIR, 'js');
+const jsFiles = collectJsFiles(jsDir);
+if (jsFiles.length === 0) {
+  console.error('No JavaScript modules found under public/js/');
+  process.exit(1);
 }
 
-const publicDir = path.join(ROOT, 'public');
-if (fs.existsSync(publicDir)) {
-  fs.cpSync(publicDir, DIST, { recursive: true, force: true });
+for (const file of jsFiles) {
+  execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
 }
 
-console.log('AnimeVerse HTML/CSS/JS build & syntax verification passed.');
+// Assemble clean static production bundle in dist/ from public/
+fs.rmSync(DIST_DIR, { recursive: true, force: true });
+fs.cpSync(PUBLIC_DIR, DIST_DIR, { recursive: true, force: true });
+
+console.log(
+  `AnimeVerse modular HTML/CSS/JS build passed (${jsFiles.length} ES modules verified, dist/ assembled).`,
+);
