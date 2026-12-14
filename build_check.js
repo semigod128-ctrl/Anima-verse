@@ -1,4 +1,4 @@
-/** Pure Node.js build & syntax verifier for AnimeVerse. */
+/** Pure HTML/CSS/JS build & syntax verifier for AnimeVerse. */
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -8,16 +8,15 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname);
+const DIST = path.join(ROOT, 'dist');
 
 const requiredFiles = [
-  'server.js',
-  'database.js',
-  'anilist_service.js',
   'index.html',
   'styles.css',
   'app.js',
-  'public/manifest.webmanifest',
-  'public/sw.js',
+  'js/utils.js',
+  'js/reader.js',
+  'js/watch.js',
 ];
 
 for (const rel of requiredFiles) {
@@ -28,9 +27,26 @@ for (const rel of requiredFiles) {
   }
 }
 
-const jsFiles = ['server.js', 'database.js', 'anilist_service.js', 'app.js', 'public/sw.js'];
+const jsFiles = ['app.js', 'js/utils.js', 'js/reader.js', 'js/watch.js'];
 for (const rel of jsFiles) {
   execFileSync(process.execPath, ['--check', path.join(ROOT, rel)], { stdio: 'inherit' });
 }
 
-console.log('AnimeVerse HTML/CSS/JS verification passed.');
+// Assemble clean static production bundle in dist/
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.mkdirSync(path.join(DIST, 'js'), { recursive: true });
+
+fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(DIST, 'index.html'));
+fs.copyFileSync(path.join(ROOT, 'styles.css'), path.join(DIST, 'styles.css'));
+fs.copyFileSync(path.join(ROOT, 'app.js'), path.join(DIST, 'app.js'));
+
+for (const file of ['utils.js', 'reader.js', 'watch.js']) {
+  fs.copyFileSync(path.join(ROOT, 'js', file), path.join(DIST, 'js', file));
+}
+
+const publicDir = path.join(ROOT, 'public');
+if (fs.existsSync(publicDir)) {
+  fs.cpSync(publicDir, DIST, { recursive: true, force: true });
+}
+
+console.log('AnimeVerse HTML/CSS/JS build & syntax verification passed.');

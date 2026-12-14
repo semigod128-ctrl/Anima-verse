@@ -1,53 +1,122 @@
-<!doctype html>
-<html lang="en" class="dark">
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>AnimeVerse — Anime & Manga Discovery, Free Streaming, and Reader</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0F17" />
+    <title>AnimeVerse — Free Anime, Manga &amp; Community Tracker</title>
     <meta
       name="description"
-      content="Discover anime and manga with live AniList metadata, follow the daily updated episode feed, stream free Sub, English Dub, and Hindi Dub anime, read manga in an immersive chapter reader, and track watchlists."
+      content="Discover, track, watch free anime in Sub, English Dub, and Hindi Dub, and read manga with progress sync powered by AniList and MangaDex."
     />
-    <meta name="theme-color" content="#0B0F17" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="AnimeVerse" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta
-      property="og:title"
-      content="AnimeVerse — Anime & Manga Discovery, Free Streaming, and Reader"
-    />
+    <meta property="og:title" content="AnimeVerse — Free Anime, Manga &amp; Community Tracker" />
     <meta
       property="og:description"
-      content="Live AniList catalog, daily episode feed, free Sub / English Dub / Hindi Dub streaming hub, immersive manga reader, and cloud progress sync."
+      content="Discover, track, watch free anime in Sub, English Dub, and Hindi Dub, and read manga with progress sync."
     />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('animeverse-theme');
-          if (saved === 'light') {
-            document.documentElement.classList.remove('dark');
-          } else {
-            document.documentElement.classList.add('dark');
-          }
+          var saved = localStorage.getItem('animeverse:theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
         } catch (e) {
-          document.documentElement.classList.add('dark');
+          document.documentElement.setAttribute('data-theme', 'dark');
         }
       })();
     </script>
+    <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body class="bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 antialiased">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <!-- Zone 1: Brand Wordmark -->
+        <button type="button" class="brand-mark" data-nav="home" aria-label="AnimeVerse Home">
+          Anime<span class="brand-accent">Verse</span>
+        </button>
+
+        <!-- Zone 2: Primary Navigation -->
+        <nav class="main-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-link" data-nav="home">Discover</button>
+          <button type="button" class="nav-link" data-nav="daily">Daily Feed</button>
+          <button type="button" class="nav-link" data-nav="watch">Watch</button>
+          <button type="button" class="nav-link" data-nav="manga">Manga</button>
+          <button type="button" class="nav-link" data-nav="browse">Browse</button>
+          <button type="button" class="nav-link" data-nav="list">My List</button>
+          <button type="button" class="nav-link" data-nav="social">Social</button>
+          <button type="button" class="nav-link" data-nav="stats">Stats</button>
+        </nav>
+
+        <!-- Zone 3: Theme & Account Action -->
+        <div class="header-actions">
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="btn btn-ghost btn-sm"
+            aria-label="Toggle color theme"
+          >
+            Light
+          </button>
+          <div id="account-slot" class="account-slot">
+            <button type="button" id="auth-open-btn" class="btn btn-primary btn-sm">Sign In</button>
+          </div>
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="btn btn-ghost btn-sm mobile-menu-toggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav-drawer" class="mobile-nav-drawer" hidden>
+        <div class="container mobile-nav-grid">
+          <button type="button" class="mobile-nav-link" data-nav="home">Discover</button>
+          <button type="button" class="mobile-nav-link" data-nav="daily">Daily Feed</button>
+          <button type="button" class="mobile-nav-link" data-nav="watch">Watch</button>
+          <button type="button" class="mobile-nav-link" data-nav="manga">Manga</button>
+          <button type="button" class="mobile-nav-link" data-nav="browse">Browse</button>
+          <button type="button" class="mobile-nav-link" data-nav="list">My List</button>
+          <button type="button" class="mobile-nav-link" data-nav="social">Social</button>
+          <button type="button" class="mobile-nav-link" data-nav="stats">Stats</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app-main" class="app-main" tabindex="-1"></main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand-row">
+          <span class="footer-brand">Anime<span class="brand-accent">Verse</span></span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <span>100% Free Anime Streaming, Manga Reader &amp; Tracker powered by AniList &amp; MangaDex</span>
+        </div>
+        <div class="footer-links">
+          <button type="button" class="footer-link" data-nav="daily">Daily Feed</button>
+          <button type="button" class="footer-link" data-nav="watch">Watch Free</button>
+          <button type="button" class="footer-link" data-nav="manga">Manga</button>
+          <button type="button" class="footer-link" data-nav="browse">Browse</button>
+          <button type="button" class="footer-link" data-nav="list">My List</button>
+          <button type="button" class="footer-link" data-nav="social">Community</button>
+        </div>
+      </div>
+    </footer>
+
+    <div id="modal-root"></div>
+    <div id="reader-root"></div>
+    <div id="toast-root" class="toast-stack" aria-live="polite"></div>
+
+    <script type="module" src="/app.js"></script>
   </body>
 </html>

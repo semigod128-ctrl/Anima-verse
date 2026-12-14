@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "NODE_ENV=production node server.ts",
-    "build": "vite build",
-    "preview": "vite preview",
+    "build": "node build_check.js",
+    "preview": "NODE_ENV=production node server.ts",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit && node build_check.js"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
